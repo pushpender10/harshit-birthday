@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Countdown 🎉</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .countdown {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      border-radius: 15px;
+      min-width: 100px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .time {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .label {
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .birthday-message {
+      display: none;
+      font-size: 3.5rem;
+      animation: glow 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff9, 0 0 20px #ff6; }
+      to { text-shadow: 0 0 20px #fff, 0 0 40px #f0f; }
+    }
+    .balloons span {
+      position: absolute;
+      bottom: -150px;
+      width: 60px;
+      height: 80px;
+      background: radial-gradient(circle at 30% 30%, #fff, transparent), pink;
+      border-radius: 50% 50% 50% 50%;
+      animation: rise 10s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(0); }
+      to { transform: translateY(-120vh); }
+    }
+
+    .confetti span {
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      background: red;
+      animation: fall 5s linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" preload="auto"></audio>
+  <canvas id="fireworks"></canvas>
+
+  <div class="balloons"></div>
+  <div class="confetti"></div>
+  <div class="container">
+    <h1 id="title">🎂 Harshit's Birthday Countdown 🎂</h1>
+
+    <div class="countdown" id="countdown">
+      <div class="time-box"><div class="time" id="days">0</div><div class="label">Days</div></div>
+      <div class="time-box"><div class="time" id="hours">0</div><div class="label">Hours</div></div>
+      <div class="time-box"><div class="time" id="minutes">0</div><div class="label">Minutes</div></div>
+      <div class="time-box"><div class="time" id="seconds">0</div><div class="label">Seconds</div></div>
+    </div>
+
+    <div class="birthday-message" id="birthdayMessage">🎉 Happy Birthday Harshit! 🎉</div>
+  </div>
+
+  <script>
+    // IST Midnight (UTC +5:30)
+    const targetDate = new Date('2026-01-20T18:30:00Z').getTime();
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const countdownEl = document.getElementById('countdown');
+    const messageEl = document.getElementById('birthdayMessage');
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        clearInterval(timer);
+        countdownEl.style.display = 'none';
+        messageEl.style.display = 'block';
+        startFireworks();
+        startCelebration();
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = days;
+      hoursEl.textContent = hours;
+      minutesEl.textContent = minutes;
+      secondsEl.textContent = seconds;
+    }, 1000);
+
+    // 🎆 Fireworks Animation
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createFirework(x, y) {
+      for (let i = 0; i < 80; i++) {
+        particles.push({
+          x,
+          y,
+          radius: random(2, 4),
+          color: `hsl(${random(0, 360)}, 100%, 60%)`,
+          angle: random(0, Math.PI * 2),
+          speed: random(2, 6),
+          life: 100
+        });
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, index) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.life--;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.life <= 0) particles.splice(index, 1);
+      });
+      requestAnimationFrame(animateFireworks);
+    }
+
+    function startFireworks() {
+      const music = document.getElementById('bgMusic');
+      music.volume =1;
+      music.play();
+      // console.log("Music supposed to play now.")
+      setInterval(() => {
+        createFirework(random(100, canvas.width - 100), random(100, canvas.height - 100));
+      }, 500);
+      animateFireworks();
+    }
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // 🎈 Balloons & Confetti
+    function createBalloons() {
+      const balloonContainer = document.querySelector('.balloons');
+      for (let i = 0; i < 15; i++) {
+        const b = document.createElement('span');
+        b.style.left = Math.random() * 100 + 'vw';
+        b.style.animationDuration = 8 + Math.random() * 6 + 's';
+        b.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        balloonContainer.appendChild(b);
+      }
+    }
+
+    function createConfetti() {
+      const confettiContainer = document.querySelector('.confetti');
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement('span');
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.animationDuration = 3 + Math.random() * 4 + 's';
+        c.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confettiContainer.appendChild(c);
+      }
+    }
+
+    function startCelebration() {
+      createBalloons();
+      createConfetti();
+    }
+  </script>
+
+</body>
+</html>
